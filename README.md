@@ -1,0 +1,94 @@
+# MAGMASANTI
+
+**A brutalist desktop environment, written in Rust.**
+
+No shadows. No gradients. No rounded corners. No translucency.
+Everything is a rectangle, outlined in hard 2px black, set in grey and black,
+interrupted by exactly one yellow: `#FFD400`.
+
+![Desktop](screenshots/01-desktop.png)
+![All apps](screenshots/05-all-apps.png)
+
+## Design
+
+| Element | Value |
+|---|---|
+| Black | `#0A0A0A` |
+| Dark grey | `#1E1E1E` / `#2B2B2B` |
+| Mid grey | `#7A7A7A` |
+| Light grey | `#C8C8C8` |
+| Desktop background | `#6E6E6E` / `#8A8A8A` |
+| Yellow accent | `#FFD400` — active indicator, title accent block, selection, cursor, focus |
+
+Rules: flat rectangles only · 2px black borders · flat buttons · yellow is earned, never decorative wallpaper.
+
+## Fonts
+
+| Role | Font | Fallback |
+|---|---|---|
+| Headers | Oswald Bold | DejaVu Sans Bold |
+| Body / UI | Archivo Narrow Bold | DejaVu Sans Bold |
+| Editable / terminal | Courier Prime Bold (Courier New equivalent) | DejaVu Sans Mono |
+
+Fonts are OFL-licensed Google Fonts in `assets/fonts/` — see `assets/fonts/FONTS.md`.
+Re-download with `./scripts/fetch-fonts.sh`. Text is rasterised with the
+[`rusttype`](https://crates.io/crates/rusttype) crate, with a glyph cache.
+
+## Architecture
+
+```
+src/
+  main.rs      entry point, winit event loop, --screenshot mode
+  theme.rs     palette + metrics constants (the whole palette lives here)
+  canvas.rs    Vec<u32> framebuffer: filled rects, 2px outlines, clipping
+  text.rs      font loading (rusttype), measure + draw, glyph cache
+  shell.rs     desktop, top bar, taskbar, START menu, window manager
+               (focus / z-order, title-bar drag, minimise, close)
+  apps/
+    editor.rs    text editor
+    terminal.rs  terminal emulator
+    files.rs     file explorer
+```
+
+Dependencies (kept deliberately small): `rusttype`, `winit`, `softbuffer`,
+`image` (PNG only). No egui, no iced — all drawing is custom software rendering.
+
+## Run
+
+```sh
+cargo run --release
+```
+
+## Screenshots (headless)
+
+```sh
+cargo run --release -- --screenshot screenshots
+```
+
+Writes `01-desktop.png`, `02-terminal.png`, `03-editor.png`,
+`04-files.png`, `05-all-apps.png` at 1280×800 without opening a window.
+
+## Controls
+
+- Double-click a desktop icon (EDITOR / TERMINAL / FILES) to launch it
+- Drag a window by its black title bar; `[ _ ]` minimises, `[ X ]` closes
+- Click a taskbar button to raise / focus a window; START opens the launch menu
+- Editor: type, arrows, Backspace, Enter — NEW / OPEN / SAVE act on the path
+  shown in the toolbar (default `./note.txt`)
+- Terminal: type a command, Enter runs it
+- Files: click selects (yellow), double-click enters a folder or opens a
+  text file in the Editor, `^ UP` goes to the parent directory
+
+## Apps
+
+1. **Text Editor** — multiline buffer, yellow block cursor, line/column status,
+   working NEW / OPEN / SAVE.
+2. **Terminal Emulator** — black ground, `magmasanti:~$` prompt.
+   Built-ins: `help`, `echo`, `pwd`, `ls`, `cd`, `cat`, `clear`, `date`,
+   `uname`, `whoami`, `about`. Anything else runs via `sh -c` (output capped).
+3. **File Explorer** — folders first (yellow square marker), files with a grey
+   square, name + type/size columns, path bar, item-count status bar.
+
+## License
+
+See the repository LICENSE file. Fonts are under the SIL Open Font License 1.1.

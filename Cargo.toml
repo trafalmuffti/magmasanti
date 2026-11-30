@@ -1,0 +1,15 @@
+[package]
+name = "magmasanti"
+version = "0.1.0"
+edition = "2021"
+description = "MAGMASANTI — a brutalist desktop environment in Rust"
+license = "MIT"
+
+[dependencies]
+rusttype = "0.9"
+winit = "0.29"
+softbuffer = "0.4"
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[profile.release]
+opt-level = 2

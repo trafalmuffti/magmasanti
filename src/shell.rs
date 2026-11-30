@@ -143,9 +143,6 @@ impl Shell {
         c.rect(Rect::new(10,9,20,20), YELLOW);
         fonts.draw(c, FontKind::Header, 40, 7, 22.0, WHITE, "MAGMASANTI");
         fonts.draw(c, FontKind::Body, 190, 11, 15.0, MID, "DESKTOP ENVIRONMENT  —  BRUTALIST  —  RUST");
-        let cw=fonts.measure(FontKind::Mono, 18.0, &self.clock);
-        fonts.draw(c, FontKind::Mono, c.w as i32-16-cw as i32, 9, 18.0, YELLOW, &self.clock);
-        fonts.draw(c, FontKind::Body, c.w as i32-16-cw as i32-110, 11, 14.0, LIGHT, "LOCAL TIME");
         // taskbar
         let ty=c.h as i32-TASKBAR_H;
         c.rect(Rect::new(0,ty,c.w as i32,TASKBAR_H), BLACK);

@@ -45,14 +45,32 @@ src/
   shell.rs     desktop, top bar, taskbar, START menu, window manager
                (focus / z-order, title-bar drag, minimise, close)
   widgets.rs   reusable widgets — the progress bar lives here
+  icons.rs     window-button icons: SVG sources (assets/icons/) rasterized
+               with resvg at startup, blitted as bitmaps
+assets/icons/  minimize.svg, maximize.svg, restore.svg, close.svg
   apps/
     editor.rs    text editor
     terminal.rs  terminal emulator
     files.rs     file explorer
 ```
 
-Dependencies (kept deliberately small): `rusttype`, `winit`, `softbuffer`,
-`image` (PNG only). No egui, no iced — all drawing is custom software rendering.
+Dependencies (kept deliberately small): `rusttype`, `resvg` (window-button
+SVG icons), `winit`, `softbuffer`, `image` (PNG only). No egui, no iced —
+all drawing is custom software rendering.
+
+## Window buttons
+
+All three window buttons are SVG, rasterized with `resvg`
+(`assets/icons/`, rendered by `src/icons.rs`):
+
+- **Minimize** — a flat bar.
+- **Maximize** — an X with elongated points at each tip, fullscreen style.
+  Clicking fills the desktop between the top bar and the taskbar; the
+  button then shows the restore icon (overlapping squares) and clicking
+  again restores the previous size. This button is **optional**:
+  `SHOW_MAXIMIZE_BUTTON` in `src/theme.rs` removes it, and minimize and
+  close slide back to their two-button positions.
+- **Close** — a circle with a dot in the middle.
 
 ## Run
 
@@ -81,7 +99,9 @@ the directory being browsed, with a percentage and free-space label.
 ## Controls
 
 - Double-click a desktop icon (EDITOR / TERMINAL / FILES) to launch it
-- Drag a window by its black title bar; `[ _ ]` minimises, `[ X ]` closes
+- Drag a window by its black title bar; the SVG buttons minimise (bar),
+  maximise / restore (fullscreen X / overlapping squares), and close
+  (circle with a dot)
 - Click a taskbar button to raise / focus a window; START opens the launch menu
 - Editor: type, arrows, Backspace, Enter — NEW / OPEN / SAVE act on the path
   shown in the toolbar (default `./note.txt`)

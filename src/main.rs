@@ -1,4 +1,4 @@
-mod theme; mod canvas; mod text; mod shell; mod apps; mod widgets;
+mod theme; mod canvas; mod text; mod shell; mod apps; mod widgets; mod icons;
 use canvas::Canvas;
 use shell::{App, AppKind, Shell};
 use text::Fonts;
@@ -73,7 +73,7 @@ fn run_window() {
             Event::WindowEvent{event: WindowEvent::CloseRequested,..}=> elwt.exit(),
             Event::WindowEvent{event: WindowEvent::Resized(size),..}=>{ if let (Some(w),Some(h))=(NonZeroU32::new(size.width),NonZeroU32::new(size.height)){ let _=surface.resize(w,h);} window.request_redraw(); }
             Event::WindowEvent{event: WindowEvent::CursorMoved{position,..},..}=>{ mouse=(position.x as i32, position.y as i32); shell.handle_mouse_move(mouse.0,mouse.1); if shell.drag.is_some(){window.request_redraw();} }
-            Event::WindowEvent{event: WindowEvent::MouseInput{state: ElementState::Pressed, button: MouseButton::Left,..},..}=>{ let size=window.inner_size(); shell.handle_click(mouse.0,mouse.1,size.height as i32); window.request_redraw(); }
+            Event::WindowEvent{event: WindowEvent::MouseInput{state: ElementState::Pressed, button: MouseButton::Left,..},..}=>{ let size=window.inner_size(); shell.handle_click(mouse.0,mouse.1,size.width as i32,size.height as i32); window.request_redraw(); }
             Event::WindowEvent{event: WindowEvent::MouseInput{state: ElementState::Released, button: MouseButton::Left,..},..}=>{ shell.handle_mouse_release(); }
             Event::WindowEvent{event: WindowEvent::KeyboardInput{event: KeyEvent{state: ElementState::Pressed, logical_key, text, ..},..},..}=>{
                 handle_key(&mut shell, &logical_key, text.as_deref());

@@ -44,6 +44,7 @@ src/
   text.rs      font loading (rusttype), measure + draw, glyph cache
   shell.rs     desktop, top bar, taskbar, START menu, window manager
                (focus / z-order, title-bar drag, minimise, close)
+  widgets.rs   reusable widgets — the progress bar lives here
   apps/
     editor.rs    text editor
     terminal.rs  terminal emulator
@@ -66,7 +67,16 @@ cargo run --release -- --screenshot screenshots
 ```
 
 Writes `01-desktop.png`, `02-terminal.png`, `03-editor.png`,
-`04-files.png`, `05-all-apps.png` at 1280×800 without opening a window.
+`04-files.png`, `05-all-apps.png`, `06-progress.png` at 1280×800 without
+opening a window.
+
+## Widgets
+
+**Progress bar** (`src/widgets.rs`) — a black rectangle; the empty portion
+is filled light grey and the progress itself is yellow, growing from the
+left. Flat, rectangular, no shadow, like everything else. The File
+Explorer's STORAGE band uses it to show real filesystem usage (`df`) for
+the directory being browsed, with a percentage and free-space label.
 
 ## Controls
 
@@ -87,7 +97,8 @@ Writes `01-desktop.png`, `02-terminal.png`, `03-editor.png`,
    Built-ins: `help`, `echo`, `pwd`, `ls`, `cd`, `cat`, `clear`, `date`,
    `uname`, `whoami`, `about`. Anything else runs via `sh -c` (output capped).
 3. **File Explorer** — folders first (yellow square marker), files with a grey
-   square, name + type/size columns, path bar, item-count status bar.
+   square, name + type/size columns, path bar, item-count status bar, and a
+   STORAGE progress bar (black rectangle, light grey empty, yellow used).
 
 ## License
 

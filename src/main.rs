@@ -1,4 +1,4 @@
-mod theme; mod canvas; mod text; mod shell; mod apps;
+mod theme; mod canvas; mod text; mod shell; mod apps; mod widgets;
 use canvas::Canvas;
 use shell::{App, AppKind, Shell};
 use text::Fonts;
@@ -38,6 +38,8 @@ fn screenshot_mode(outdir: &str) {
       let t=s.open_app(AppKind::Terminal); if let Some(w)=s.window_mut(t){ w.x=340; w.y=300; w.w=820; w.h=400; if let App::Terminal(tm)=&mut w.app { tm.run("about"); tm.run("pwd"); tm.input="ls -l".into(); } }
       s.focus(t);
       render(&mut s,&mut fonts,"05-all-apps.png"); }
+    // 06 progress bar — file explorer large, storage progress band in view
+    { let mut s=Shell::new(); s.clock="09:41:07".into(); let proj=std::env::current_dir().unwrap(); let id=s.open_files_at(proj); if let Some(w)=s.window_mut(id){ w.x=140; w.y=90; w.w=1000; w.h=600; if let App::Files(f)=&mut w.app { f.selected=Some(1); } } render(&mut s,&mut fonts,"06-progress.png"); }
     println!("screenshots done in {}", dir.display());
 }
 

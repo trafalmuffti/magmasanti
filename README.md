@@ -67,9 +67,14 @@ All three window buttons are SVG, rasterized with `resvg`
 - **Maximize** — an X with elongated points at each tip, fullscreen style.
   Clicking fills the desktop between the top bar and the taskbar; the
   button then shows the restore icon (overlapping squares) and clicking
-  again restores the previous size. This button is **optional**:
-  `SHOW_MAXIMIZE_BUTTON` in `src/theme.rs` removes it, and minimize and
-  close slide back to their two-button positions.
+  again restores the previous size. Maximize is a **toolkit option**: the
+  shell offers it to every application, and an application that does not
+  use it says so in its own module with `USES_MAXIMIZE: bool = false`.
+  **None of the current applications use it** — the Editor, Terminal, and
+  File Explorer all declare `USES_MAXIMIZE = false`, so their windows
+  show only minimize and close. A new application gets the button unless
+  it declares otherwise (and the shell will not compile a new app kind
+  until it makes the declaration).
 - **Close** — a circle with a dot in the middle.
 
 ## Run

@@ -3,6 +3,12 @@ use crate::text::{Fonts, FontKind};
 use crate::theme::*;
 use std::path::PathBuf;
 
+/// Toolkit option declaration: maximize is a shell (toolkit) option,
+/// offered to every application unless the application says it does not
+/// use it. The terminal says so here — its windows get no maximize
+/// button.
+pub const USES_MAXIMIZE: bool = false;
+
 pub struct Terminal {
     pub lines: Vec<String>,
     pub input: String,

@@ -4,6 +4,12 @@ use crate::theme::*;
 use crate::widgets::{percent_text, progress_bar};
 use std::path::PathBuf;
 
+/// Toolkit option declaration: maximize is a shell (toolkit) option,
+/// offered to every application unless the application says it does not
+/// use it. The file explorer says so here — its windows get no maximize
+/// button.
+pub const USES_MAXIMIZE: bool = false;
+
 /// Height of the storage progress band above the status bar.
 pub const PROGRESS_BAND_H: i32 = 36;
 

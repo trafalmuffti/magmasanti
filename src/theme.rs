@@ -10,10 +10,10 @@ pub const DESKTOP2: u32 = 0x8A8A8A;
 pub const YELLOW: u32 = 0xFFD400;
 pub const PAPER: u32 = 0xC8C8C8;
 
-/// Optional window button: the maximize/restore button sits between
-/// minimize and close. Set to false to drop it — minimize and close
-/// slide back to their two-button positions.
-pub const SHOW_MAXIMIZE_BUTTON: bool = true;
+// Note: there is deliberately no global maximize switch here. Maximize
+// is a toolkit (shell) option offered to every application; each
+// application declares in its own module whether it uses it
+// (`USES_MAXIMIZE` in src/apps/*.rs). All current applications say no.
 
 pub const BORDER: i32 = 2;
 pub const TOPBAR_H: i32 = 38;

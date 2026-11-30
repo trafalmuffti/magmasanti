@@ -10,6 +10,18 @@ pub enum AppKind { Editor, Terminal, Files }
 impl AppKind {
     pub fn title(&self) -> &'static str { match self { AppKind::Editor=>"TEXT EDITOR", AppKind::Terminal=>"TERMINAL", AppKind::Files=>"FILE EXPLORER" } }
     pub fn label(&self) -> &'static str { match self { AppKind::Editor=>"EDITOR", AppKind::Terminal=>"TERMINAL", AppKind::Files=>"FILES" } }
+    /// Maximize is a toolkit option: the shell offers it to every
+    /// application, and an application that does not use it says so in
+    /// its own module (`USES_MAXIMIZE`). Every current application
+    /// declares `false`, so no current window gets a maximize button.
+    /// A new AppKind will not compile until it makes this declaration.
+    pub fn uses_maximize(&self) -> bool {
+        match self {
+            AppKind::Editor => crate::apps::editor::USES_MAXIMIZE,
+            AppKind::Terminal => crate::apps::terminal::USES_MAXIMIZE,
+            AppKind::Files => crate::apps::files::USES_MAXIMIZE,
+        }
+    }
 }
 pub enum App { Editor(Editor), Terminal(Terminal), Files(Files) }
 
@@ -117,6 +129,7 @@ impl Shell {
             let idx = self.windows.iter().position(|w|w.id==id).unwrap();
             if self.windows[idx].minimized { continue; }
             let (wx,wy,ww,wh,kind,focused,maximized) = { let w=&self.windows[idx]; (w.x,w.y,w.w,w.h,w.kind,self.focused==Some(id),w.maximized) };
+            let uses_max = kind.uses_maximize();
             // body bg + border
             let wr=Rect::new(wx,wy,ww,wh);
             c.rect(wr, PAPER); c.outline(wr, BLACK, 2);
@@ -127,12 +140,13 @@ impl Shell {
             if !focused { fonts.draw(c, FontKind::Body, wx+34+fonts.measure(FontKind::Header,18.0,kind.title()) as i32+12, wy+9, 13.0, MID, ""); }
             // Window buttons — SVG icons (resvg), drawn right to left:
             // [close: circle with a dot] [maximize/restore: fullscreen X]
-            // [minimize: flat bar]. The maximize button is optional
-            // (theme::SHOW_MAXIMIZE_BUTTON); without it the other two
-            // slide back to their two-button positions.
+            // [minimize: flat bar]. The maximize button is a toolkit
+            // option the application itself can decline (uses_maximize);
+            // when it is absent the other two slide back to their
+            // two-button positions.
             let mut bx = wx + ww - 36;
             draw_window_button(c, &self.icons.close, bx, wy + 5);
-            if SHOW_MAXIMIZE_BUTTON {
+            if uses_max {
                 bx -= 32;
                 let icon = if maximized { &self.icons.restore } else { &self.icons.maximize };
                 draw_window_button(c, icon, bx, wy + 5);
@@ -224,12 +238,14 @@ impl Shell {
             if wrect.contains(mx,my){
                 self.focus(id);
                 // title bar buttons — zones match the drawn buttons:
-                // close [-36..], maximize [-68..-36] (optional), minimize
-                // [-100..-68] with the maximize button, [-68..-36] without.
+                // close [-36..], maximize [-68..-36] (only when the app
+                // uses the toolkit maximize option), minimize [-100..-68]
+                // with the maximize button, [-68..-36] without it.
                 if my>=wrect.y && my<wrect.y+TITLEBAR_H {
+                    let has_max = self.windows.iter().find(|w|w.id==id).map(|w|w.kind.uses_maximize()).unwrap_or(false);
                     if mx>=wrect.right()-36 { self.close(id); return; }
-                    if SHOW_MAXIMIZE_BUTTON && mx>=wrect.right()-68 { self.toggle_maximize(id, screen_w, screen_h); return; }
-                    let min_left = if SHOW_MAXIMIZE_BUTTON { wrect.right()-100 } else { wrect.right()-68 };
+                    if has_max && mx>=wrect.right()-68 { self.toggle_maximize(id, screen_w, screen_h); return; }
+                    let min_left = if has_max { wrect.right()-100 } else { wrect.right()-68 };
                     if mx>=min_left { if let Some(w)=self.window_mut(id){w.minimized=true;} self.focused=self.windows.iter().rev().find(|w|!w.minimized && w.id!=id).map(|w|w.id); return; }
                     // maximized windows do not drag
                     let is_max = self.windows.iter().find(|w|w.id==id).map(|w|w.maximized).unwrap_or(false);

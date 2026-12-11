@@ -1,6 +1,7 @@
 use crate::canvas::{Canvas, Rect};
 use crate::text::{Fonts, FontKind};
 use crate::theme::*;
+use crate::filetype::{classify, FileClass};
 use crate::widgets::{percent_text, progress_bar};
 use std::path::PathBuf;
 
@@ -14,7 +15,7 @@ pub const USES_MAXIMIZE: bool = false;
 pub const PROGRESS_BAND_H: i32 = 36;
 
 #[derive(Clone)]
-pub struct Entry { pub name: String, pub is_dir: bool, pub size: u64 }
+pub struct Entry { pub name: String, pub is_dir: bool, pub size: u64, pub class: FileClass }
 pub struct Files {
     pub cwd: PathBuf,
     pub entries: Vec<Entry>,
@@ -55,9 +56,13 @@ impl Files {
         if let Ok(rd) = std::fs::read_dir(&self.cwd) {
             for e in rd.flatten() {
                 let name = e.file_name().to_string_lossy().to_string();
-                let is_dir = e.path().is_dir();
+                let path = e.path();
+                let is_dir = path.is_dir();
                 let size = e.metadata().map(|m| m.len()).unwrap_or(0);
-                self.entries.push(Entry{name,is_dir,size});
+                // Classify by content (magic + encoding + heuristics,
+                // see filetype.rs) — never by extension.
+                let class = if is_dir { FileClass::Text } else { classify(&path) };
+                self.entries.push(Entry{name,is_dir,size,class});
             }
         }
         self.entries.sort_by(|a,b| match (a.is_dir,b.is_dir){(true,false)=>std::cmp::Ordering::Less,(false,true)=>std::cmp::Ordering::Greater,_=>a.name.to_lowercase().cmp(&b.name.to_lowercase())});
@@ -69,7 +74,12 @@ impl Files {
     pub fn activate_selected(&mut self) -> Option<PathBuf> {
         if let Some(i)=self.selected { if i<self.entries.len() {
             let p = self.cwd.join(&self.entries[i].name);
-            if self.entries[i].is_dir { self.cwd=p; self.selected=None; self.refresh(); return None; } else { return Some(p); }
+            if self.entries[i].is_dir { self.cwd=p; self.selected=None; self.refresh(); return None; }
+            // Only editable text goes to the Editor. Anything else is
+            // refused here, with the classified reason in the status bar.
+            if self.entries[i].class.editable() { return Some(p); }
+            self.status = self.entries[i].class.refusal();
+            return None;
         }}
         None
     }
@@ -106,7 +116,7 @@ impl Files {
             let mr = Rect::new(area.x+10, y+6, 14, 14);
             c.rect(mr, marker_col); c.outline(mr, BLACK, 2);
             fonts.draw(c, FontKind::Body, area.x+40, y+4, 16.0, BLACK, &e.name);
-            let info = if e.is_dir { "DIR".to_string() } else { format!("{} B", e.size) };
+            let info = if e.is_dir { "DIR".to_string() } else { format!("{} — {} B", e.class.label(), e.size) };
             fonts.draw(c, FontKind::Body, area.right()-150, y+4, 15.0, BLACK, &info);
             c.rect(Rect::new(area.x, y+row_h-1, area.w, 1), MID);
         }

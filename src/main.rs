@@ -1,4 +1,4 @@
-mod theme; mod canvas; mod text; mod shell; mod apps; mod widgets; mod icons;
+mod theme; mod canvas; mod text; mod shell; mod apps; mod widgets; mod icons; mod filetype;
 use canvas::Canvas;
 use shell::{App, AppKind, Shell};
 use text::Fonts;

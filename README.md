@@ -47,6 +47,8 @@ src/
   widgets.rs   reusable widgets — the progress bar lives here
   icons.rs     window-button icons: SVG sources (assets/icons/) rasterized
                with resvg at startup, blitted as bitmaps
+  filetype.rs  content-based file classification (file(1) style: magic
+               signatures, byte-order marks, UTF-8 / legacy-text heuristics)
 assets/icons/  minimize.svg, maximize.svg, restore.svg, close.svg
   apps/
     editor.rs    text editor
@@ -124,6 +126,13 @@ the directory being browsed, with a percentage and free-space label.
 3. **File Explorer** — folders first (yellow square marker), files with a grey
    square, name + type/size columns, path bar, item-count status bar, and a
    STORAGE progress bar (black rectangle, light grey empty, yellow used).
+   Files are classified **by content, never by extension** (`filetype.rs`):
+   magic signatures (PNG, JPEG, GIF, PDF, ZIP, GZIP, ELF, SQLite, MP3, WAV),
+   byte-order marks, then UTF-8 / legacy-encoding heuristics over the first
+   8 KiB. The type column shows the result (TEXT, PNG IMAGE, ELF BINARY,
+   UTF-16 TEXT, …). Only TEXT opens in the Editor; anything else is refused
+   with the reason in the status bar. The Editor's own OPEN applies the same
+   classification and refuses files over 4 MB.
 
 ## License
 

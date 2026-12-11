@@ -36,6 +36,21 @@ impl Editor {
         }
     }
     pub fn open(&mut self) {
+        // Guard the Editor's own OPEN path too, not just the Explorer's:
+        // refuse non-text (classified by content) and oversized files
+        // instead of loading them and letting a save mangle them.
+        let class = crate::filetype::classify(&self.path);
+        if !class.editable() {
+            self.status = format!("OPEN FAILED: {}", class.refusal());
+            return;
+        }
+        if let Ok(m) = std::fs::metadata(&self.path) {
+            const LIMIT: u64 = 4 * 1024 * 1024;
+            if m.len() > LIMIT {
+                self.status = format!("OPEN FAILED: {} MB — EDITOR LIMIT 4 MB", m.len() / (1024 * 1024));
+                return;
+            }
+        }
         match std::fs::read_to_string(&self.path) {
             Ok(t) => { self.set_text(&t); self.row=0; self.col=0; self.status = format!("OPENED {}", self.path.display()); }
             Err(e) => self.status = format!("OPEN FAILED: {}", e),
